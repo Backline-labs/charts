@@ -206,6 +206,10 @@ worker:
   # such as Maven Central reliably. Applies to Java (Maven) packages; packages
   # in other languages are still fetched from their public registries.
   alwaysUsePackageRegistry: false
+  # Send agentic research's documentation lookups through Backline's egress proxy
+  # (egress.backline.ai) instead of the cluster's own route. Turn on only when Backline
+  # asks you to.
+  researchEgressProxy: false
 
 # ============================================================================
 # GITPROXY COMPONENT (On-prem git server connectivity)

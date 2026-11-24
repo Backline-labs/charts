@@ -1,0 +1,35 @@
+suite: research egress proxy
+set:
+  accessKey: test-key
+templates:
+  - templates/worker-configmap.yaml
+tests:
+  - it: is off by default and points at production's egress proxy
+    asserts:
+      - equal:
+          path: data.EGRESS_PROXY_ENABLED
+          value: "false"
+      - equal:
+          path: data.EGRESS_PROXY_URL
+          value: https://egress.backline.ai
+  - it: turns on with worker.researchEgressProxy
+    set:
+      worker.researchEgressProxy: true
+    asserts:
+      - equal:
+          path: data.EGRESS_PROXY_ENABLED
+          value: "true"
+  - it: uses staging's egress proxy in staging
+    set:
+      environment: staging
+    asserts:
+      - equal:
+          path: data.EGRESS_PROXY_URL
+          value: https://staging-egress.backline.ai
+  - it: keeps the environment's egress proxy when baseUrl is a customer address
+    set:
+      baseUrl: https://customerx.backline.ai
+    asserts:
+      - equal:
+          path: data.EGRESS_PROXY_URL
+          value: https://egress.backline.ai
