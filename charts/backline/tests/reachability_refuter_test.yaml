@@ -1,0 +1,10 @@
+suite: reachability refuter
+set:
+  accessKey: test-key
+tests:
+  - it: lets the refuter decide reachability agent dismissals
+    template: templates/worker-configmap.yaml
+    asserts:
+      - equal:
+          path: data.REACHABILITY_REFUTER_MODE
+          value: "enforce"
