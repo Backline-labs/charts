@@ -735,8 +735,9 @@ When Backline researches whether an upgrade changes behavior your code relies on
 | GitHub, for release notes and its API | `github.com`, `api.github.com`, `*.githubusercontent.com` | 443 | analysis pods |
 
 - Only these lookups use the proxy. Installing dependencies, building and testing stay on your cluster's own network, as do the package registries and source code managers listed in this section, your `proxy.noProxy` hosts and your registry integrations.
-- Each connection is opened with the installation's session token and goes through your `proxy.httpsProxy` when one is set.
-- The proxy reaches only sites on Backline's allowlist (the official documentation sites of widely used packages), on port 443, at public addresses. The connection to each site stays encrypted between the analysis pod and the site: Backline sees which host is contacted and how much data moves, not the content.
+- Research reads one page at a time through the proxy, with the installation's session token, through your `proxy.httpsProxy` when one is set.
+- The proxy allows only reading (`GET` and `HEAD`) and reaches only sites on Backline's allowlist (the official documentation sites of widely used packages), on port 443, at public addresses. It opens its own encrypted connection to each site, so Backline sees the address of each page research reads; nothing can be posted to a site through it.
+- Research's web search runs in Backline as well (`WEB_SEARCH_URL`), so the cluster needs no route to search engines.
 - With the setting off, research reads documentation sites over the cluster's own network, and a site it can't reach is reported as not checked.
 
 ### LLM API Access
