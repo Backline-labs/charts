@@ -31,7 +31,7 @@ graph TB
   AJJR --> PM
 ```
 
-**Chart Version:** 1.8.0
+**Chart Version:** 1.9.0
 **App Version:** 1.1.0
 
 ## Table of Contents
