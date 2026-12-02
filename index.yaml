@@ -3,6 +3,21 @@ entries:
   backline:
   - apiVersion: v2
     appVersion: 1.1.0
+    created: "2026-12-02T08:38:07.219590965Z"
+    dependencies:
+    - condition: seaweedfs.enabled
+      name: seaweedfs
+      repository: https://seaweedfs.github.io/seaweedfs/helm
+      version: 4.52.0
+    description: Backline on-prem stack
+    digest: 5adbdcb0462c5af366b46e6cd48d887695d17d48a9fd8234f5352dea96ca6228
+    name: backline
+    type: application
+    urls:
+    - https://github.com/Backline-labs/charts/releases/download/backline-1.9.1/backline-1.9.1.tgz
+    version: 1.9.1
+  - apiVersion: v2
+    appVersion: 1.1.0
     created: "2026-12-01T12:27:41.320031762Z"
     dependencies:
     - condition: seaweedfs.enabled
@@ -526,4 +541,4 @@ entries:
     urls:
     - https://github.com/Backline-labs/charts/releases/download/backline-0.1.0/backline-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-01T12:27:41.320584568Z"
+generated: "2026-12-02T08:38:07.220052819Z"
