@@ -207,9 +207,9 @@ worker:
   # in other languages are still fetched from their public registries.
   alwaysUsePackageRegistry: false
   # Send agentic research's documentation lookups through Backline's egress proxy
-  # (egress.backline.ai) instead of the cluster's own route. Turn on only when Backline
-  # asks you to.
-  researchEgressProxy: false
+  # (egress.backline.ai), so the cluster needs no route to documentation sites. Set to
+  # false to keep them on the cluster's own route.
+  researchEgressProxy: true
 
 # ============================================================================
 # GITPROXY COMPONENT (On-prem git server connectivity)

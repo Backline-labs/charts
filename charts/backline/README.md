@@ -31,7 +31,7 @@ graph TB
   AJJR --> PM
 ```
 
-**Chart Version:** 1.9.1
+**Chart Version:** 1.10.0
 **App Version:** 1.1.0
 
 ## Table of Contents
@@ -239,7 +239,7 @@ The Worker is the main application component.
 | `worker.nodeSelector`              | Node selector for pod assignment                   | `{}`                                                   |
 | `worker.tolerations`               | Tolerations for pod assignment                     | `[]`                                                   |
 | `worker.affinity`                  | Affinity rules for pod assignment                  | `{}`                                                   |
-| `worker.researchEgressProxy`       | Send agentic research's documentation lookups through Backline's egress proxy. See [Web Lookups for Research](#web-lookups-for-research) | `false` |
+| `worker.researchEgressProxy`       | Send agentic research's documentation lookups through Backline's egress proxy. See [Web Lookups for Research](#web-lookups-for-research) | `true` |
 | `worker.alwaysUsePackageRegistry`  | Fetch public packages through your configured package registry too, not only private ones. Enable when the cluster can't reach public registries such as Maven Central reliably. Applies to Java (Maven) packages; packages in other languages are still fetched from their public registries | `false` |
 
 ### GitProxy Configuration
@@ -727,11 +727,11 @@ Access to SCM platforms for cloning repositories and fetching code.
 
 ### Web Lookups for Research
 
-When Backline researches whether an upgrade changes behavior your code relies on, it reads the package's release notes and documentation. GitHub and the package registries are reached directly, like the rest of the installation. Other documentation sites are reached through Backline's egress proxy when `worker.researchEgressProxy` is `true`, so the cluster needs no route to them.
+When Backline researches whether an upgrade changes behavior your code relies on, it reads the package's release notes and documentation. GitHub and the package registries are reached directly, like the rest of the installation. Other documentation sites are reached through Backline's egress proxy, so the cluster needs no route to them. This is on by default; with `worker.researchEgressProxy: false` research reaches those sites over the cluster's own route instead.
 
 | Purpose | FQDN | Port | Used by |
 |---------|------|------|---------|
-| Egress proxy for research lookups (only with `worker.researchEgressProxy: true`) | `egress.backline.ai` (staging: `staging-egress.backline.ai`) | 443 | analysis pods |
+| Egress proxy for research lookups (unless `worker.researchEgressProxy: false`) | `egress.backline.ai` (staging: `staging-egress.backline.ai`) | 443 | analysis pods |
 | GitHub, for release notes and its API | `github.com`, `api.github.com`, `*.githubusercontent.com` | 443 | analysis pods |
 
 - Only these lookups use the proxy. Installing dependencies, building and testing stay on your cluster's own network, as do the package registries and source code managers listed in this section, your `proxy.noProxy` hosts and your registry integrations.
@@ -1144,6 +1144,10 @@ helm upgrade backline \
   --namespace backline \
   --values updated-values.yaml
 ```
+
+### Upgrading to 1.10.0
+
+- Research's documentation lookups now go through Backline's egress proxy by default (`worker.researchEgressProxy: true`). An upgrade with `--reset-then-reuse-values` turns it on unless your values set `worker.researchEgressProxy=false`. Allow outbound HTTPS to `egress.backline.ai` (see [Web Lookups for Research](#web-lookups-for-research)); while it is blocked, research continues without those pages.
 
 ### Upgrading to 1.8.0
 

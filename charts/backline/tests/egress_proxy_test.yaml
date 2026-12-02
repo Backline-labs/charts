@@ -2,23 +2,23 @@ suite: research egress proxy
 set:
   accessKey: test-key
 tests:
-  - it: is off by default and points at production's egress proxy
-    template: templates/worker-configmap.yaml
-    asserts:
-      - equal:
-          path: data.EGRESS_PROXY_ENABLED
-          value: "false"
-      - equal:
-          path: data.EGRESS_PROXY_URL
-          value: https://egress.backline.ai
-  - it: turns on with worker.researchEgressProxy
-    set:
-      worker.researchEgressProxy: true
+  - it: is on by default and points at production's egress proxy
     template: templates/worker-configmap.yaml
     asserts:
       - equal:
           path: data.EGRESS_PROXY_ENABLED
           value: "true"
+      - equal:
+          path: data.EGRESS_PROXY_URL
+          value: https://egress.backline.ai
+  - it: turns off with worker.researchEgressProxy false
+    set:
+      worker.researchEgressProxy: false
+    template: templates/worker-configmap.yaml
+    asserts:
+      - equal:
+          path: data.EGRESS_PROXY_ENABLED
+          value: "false"
   - it: uses staging's egress proxy in staging
     set:
       environment: staging
