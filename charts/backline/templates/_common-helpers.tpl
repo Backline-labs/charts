@@ -163,6 +163,18 @@ https://app.backline.ai
 {{- end -}}
 {{- end -}}
 
+{{/*
+Backline's egress proxy for agentic research lookups. Its own address per environment, whatever baseUrl is:
+it is a separate endpoint from the Backline API.
+*/}}
+{{- define "egressProxyUrl" -}}
+{{- if include "backline.isStaging" . -}}
+https://staging-egress.backline.ai
+{{- else -}}
+https://egress.backline.ai
+{{- end -}}
+{{- end -}}
+
 {{- define "secretname.langfuse" -}}
 {{ printf "langfuse-config" | quote }}
 {{- end -}}

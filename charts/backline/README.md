@@ -31,7 +31,7 @@ graph TB
   AJJR --> PM
 ```
 
-**Chart Version:** 1.9.0
+**Chart Version:** 1.9.1
 **App Version:** 1.1.0
 
 ## Table of Contents
@@ -74,6 +74,7 @@ graph TB
       - [Rust (Cargo/crates.io)](#rust-cargocratesio)
     - [Container Registries](#container-registries)
     - [Source Code Managers](#source-code-managers)
+    - [Web Lookups for Research](#web-lookups-for-research)
     - [LLM API Access](#llm-api-access)
     - [AWS Services](#aws-services)
       - [AWS ECR (Elastic Container Registry)](#aws-ecr-elastic-container-registry)
@@ -238,6 +239,7 @@ The Worker is the main application component.
 | `worker.nodeSelector`              | Node selector for pod assignment                   | `{}`                                                   |
 | `worker.tolerations`               | Tolerations for pod assignment                     | `[]`                                                   |
 | `worker.affinity`                  | Affinity rules for pod assignment                  | `{}`                                                   |
+| `worker.researchEgressProxy`       | Send agentic research's documentation lookups through Backline's egress proxy. See [Web Lookups for Research](#web-lookups-for-research) | `false` |
 | `worker.alwaysUsePackageRegistry`  | Fetch public packages through your configured package registry too, not only private ones. Enable when the cluster can't reach public registries such as Maven Central reliably. Applies to Java (Maven) packages; packages in other languages are still fetched from their public registries | `false` |
 
 ### GitProxy Configuration
@@ -722,6 +724,21 @@ Access to SCM platforms for cloning repositories and fetching code.
 | **Bitbucket** | `bitbucket.org`, `*.bitbucket.org` | 443, 22 | TCP |
 
 > **Note:** Port 22 is required for SSH-based git operations. If your organization uses HTTPS-only, port 443 is sufficient.
+
+### Web Lookups for Research
+
+When Backline researches whether an upgrade changes behavior your code relies on, it reads the package's release notes and documentation. GitHub and the package registries are reached directly, like the rest of the installation. Other documentation sites are reached through Backline's egress proxy when `worker.researchEgressProxy` is `true`, so the cluster needs no route to them.
+
+| Purpose | FQDN | Port | Used by |
+|---------|------|------|---------|
+| Egress proxy for research lookups (only with `worker.researchEgressProxy: true`) | `egress.backline.ai` (staging: `staging-egress.backline.ai`) | 443 | analysis pods |
+| GitHub, for release notes and its API | `github.com`, `api.github.com`, `*.githubusercontent.com` | 443 | analysis pods |
+
+- Only these lookups use the proxy. Installing dependencies, building and testing stay on your cluster's own network, as do the package registries and source code managers listed in this section, your `proxy.noProxy` hosts and your registry integrations.
+- Research reads one page at a time through the proxy, with the installation's session token, through your `proxy.httpsProxy` when one is set.
+- The proxy allows only reading (`GET` and `HEAD`) and reaches only sites on Backline's allowlist (the official documentation sites of widely used packages), on port 443, at public addresses. It opens its own encrypted connection to each site, so Backline sees the address of each page research reads; nothing can be posted to a site through it.
+- Research's web search runs in Backline as well (`WEB_SEARCH_URL`), so the cluster needs no route to search engines.
+- With the setting off, research reads documentation sites over the cluster's own network, and a site it can't reach is reported as not checked.
 
 ### LLM API Access
 
