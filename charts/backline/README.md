@@ -72,6 +72,7 @@ graph TB
       - [Java (Maven, Gradle)](#java-maven-gradle)
       - [Go Modules](#go-modules)
       - [Rust (Cargo/crates.io)](#rust-cargocratesio)
+      - [PHP (Composer)](#php-composer)
     - [Container Registries](#container-registries)
     - [Source Code Managers](#source-code-managers)
     - [Web Lookups for Research](#web-lookups-for-research)
@@ -700,6 +701,15 @@ Coder pods need access to package registries to install dependencies during code
 | `crates.io` | 443 | TCP |
 | `static.crates.io` | 443 | TCP |
 | `index.crates.io` | 443 | TCP |
+
+#### PHP (Composer)
+
+| FQDN | Port | Protocol |
+|------|------|----------|
+| `repo.packagist.org` | 443 | TCP |
+| `packagist.org` | 443 | TCP |
+
+Composer downloads the packages themselves from GitHub, GitLab or Bitbucket, already allowed under [Source Code Managers](#source-code-managers).
 
 ### Container Registries
 
