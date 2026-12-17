@@ -31,7 +31,7 @@ graph TB
   AJJR --> PM
 ```
 
-**Chart Version:** 1.10.0
+**Chart Version:** 1.10.1
 **App Version:** 1.1.0
 
 ## Table of Contents
@@ -641,7 +641,7 @@ Besides the Backline address, the installation reaches these Backline-operated a
 
 | Purpose | FQDNs | Used by |
 |---------|-------|---------|
-| Backline API, workflow polling, LLM access | `app.backline.ai`, or your `baseUrl` host | worker, gitproxy, janitor, analysis pods |
+| Backline API, workflow polling, LLM access, trace ingest | `app.backline.ai`, or your `baseUrl` host | worker, gitproxy, janitor, analysis pods |
 | Backline images (`prod-runner`, `prod-gitproxy`, `prod-coder`) | `314146328431.dkr.ecr.us-east-1.amazonaws.com`, `prod-us-east-1-starport-layer-bucket.s3.us-east-1.amazonaws.com` | nodes; janitor (checks for new builds) |
 | Log shipping | `logs.us-east-1.amazonaws.com` | telemetry collector sidecars |
 | Metrics shipping | `aps-workspaces.us-east-1.amazonaws.com` | telemetry collector sidecar (worker) |
@@ -1048,6 +1048,13 @@ The Janitor CronJob automatically creates and rotates the following secrets:
 - Contains: ECR authentication credentials
 - Refresh frequency: Every 8 hours
 - Usage: Allows worker deployment to pull images from private ECR registry
+
+**`langfuse-config`** - Trace export settings
+- Type: `Opaque`
+- Contains: `LANGFUSE_ENDPOINT`, Backline's trace ingest address on your `baseUrl` host; `LANGFUSE_BASIC_AUTH`, a token Backline signs for your tenant, accepted only by that address; `LANGFUSE_TIMEOUT`
+- Refresh frequency: Every 8 hours
+- Usage: The ADOT collector sidecars send traces to Backline with it, read when their pod starts. It holds no third-party credentials.
+- The chart creates it with placeholder values on first install, so the pods can start before the Janitor fills it.
 
 It also keeps the **`log-stream`** ConfigMap: `LOG_STREAM_NAME`, the tenant ID from the JWT, under which the ADOT collectors ship logs. It is not a setting. Pods do not start until it exists, so no logs ship without it; when it changes, the Janitor restarts the Worker (and GitProxy) so their collectors pick it up. The SeaweedFS pod also waits for it, but the Janitor does not restart that pod when the value changes, so its collector picks up a new value only when the pod next restarts.
 
