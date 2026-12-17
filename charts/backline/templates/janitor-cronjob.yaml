@@ -278,7 +278,6 @@ spec:
                 else
                   LF_ENDPOINT=$(echo "$HTTP_BODY" | jq -r '.endpoint // empty')
                   LF_BASIC_AUTH=$(echo "$HTTP_BODY" | jq -r '.basicAuth // empty')
-                  LF_TLS_INSECURE=$(echo "$HTTP_BODY" | jq -r '.tlsInsecure // "false"')
                   LF_TIMEOUT=$(echo "$HTTP_BODY" | jq -r '.timeout // "30s"')
                   if [ -z "$LF_ENDPOINT" ] || [ -z "$LF_BASIC_AUTH" ]; then
                     echo "WARNING: langfuse config incomplete (endpoint or basicAuth missing)"
@@ -286,7 +285,6 @@ spec:
                     kubectl -n "$NAMESPACE" create secret generic "$LANGFUSE_SECRET" \
                       --from-literal=LANGFUSE_ENDPOINT="$LF_ENDPOINT" \
                       --from-literal=LANGFUSE_BASIC_AUTH="$LF_BASIC_AUTH" \
-                      --from-literal=LANGFUSE_TLS_INSECURE="$LF_TLS_INSECURE" \
                       --from-literal=LANGFUSE_TIMEOUT="$LF_TIMEOUT" \
                       --dry-run=client -o yaml | kubectl apply -f -
                     annotate_now "$LANGFUSE_SECRET"
