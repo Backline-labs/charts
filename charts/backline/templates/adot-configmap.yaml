@@ -64,14 +64,11 @@ data:
         endpoint: "https://aps-workspaces.us-east-1.amazonaws.com/workspaces/ws-e511ab36-d361-43fe-a8f0-450ca87e0655/api/v1/remote_write"
         auth:
           authenticator: sigv4auth
-      otlphttp/langfuse:
+      # Backline's trace ingest route; the Basic credential is a tenant-scoped token Backline signs.
+      otlphttp/backline:
         endpoint: ${env:LANGFUSE_ENDPOINT}
         headers:
           Authorization: "Basic ${env:LANGFUSE_BASIC_AUTH}"
-          # Without it Langfuse v4 delays OTLP ingestion by up to 15 minutes.
-          x-langfuse-ingestion-version: "4"
-        tls:
-          insecure: ${env:LANGFUSE_TLS_INSECURE}
         timeout: ${env:LANGFUSE_TIMEOUT}
     service:
       extensions: [sigv4auth]
@@ -79,7 +76,7 @@ data:
         traces:
           receivers: [otlp]
           processors: []
-          exporters: [awsxray, otlphttp/langfuse]
+          exporters: [awsxray, otlphttp/backline]
         logs:
           receivers: [filelog]
           processors: [resource]
